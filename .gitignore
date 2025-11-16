@@ -1,0 +1,41 @@
+# Ignore compiled classes and build output
+*.class
+/bin/
+/out/
+/target/
+/build/
+
+# Ignore IDE files
+/.idea/
+*.iml
+/.vscode/
+/.settings/
+.project
+.classpath
+
+# Local libraries (if you don't want to commit jars in /lib)
+/lib/*.jar
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+
+# Environment / secrets
+.env
+credentials.properties
+
+# Other
+*.keystore
+
+# SQL backups
+*.sql~
+
+# Keep the sql folder and source code tracked
+!sql/
+!src/
+!lib/

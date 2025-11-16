@@ -1,0 +1,108 @@
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+/**
+ * LoginPage - AWT based login window
+ */
+public class LoginPage extends Frame {
+    private TextField tfUsername;
+    private TextField tfPassword;
+    private Label lblMessage;
+
+    public LoginPage() {
+        setTitle("Shopping Mall Management System - Login");
+        setSize(400, 250);
+        setLayout(new BorderLayout());
+
+        // Heading
+        Label heading = new Label("Shopping Mall Management System", Label.CENTER);
+        heading.setFont(new Font("Arial", Font.BOLD, 16));
+        add(heading, BorderLayout.NORTH);
+
+        // Center panel for form
+        Panel center = new Panel(new GridLayout(3, 2, 10, 10));
+        center.setBackground(new Color(230, 240, 255));
+
+        center.add(new Label("Username:", Label.RIGHT));
+        tfUsername = new TextField();
+        center.add(tfUsername);
+
+        center.add(new Label("Password:", Label.RIGHT));
+        tfPassword = new TextField();
+        tfPassword.setEchoChar('*');
+        center.add(tfPassword);
+
+        lblMessage = new Label("", Label.CENTER);
+        lblMessage.setForeground(Color.RED);
+
+        add(center, BorderLayout.CENTER);
+
+        // Buttons
+        Panel buttons = new Panel(new FlowLayout());
+        Button btnLogin = new Button("Login");
+        Button btnExit = new Button("Exit");
+        buttons.add(btnLogin);
+        buttons.add(btnExit);
+        add(buttons, BorderLayout.SOUTH);
+        add(lblMessage, BorderLayout.AFTER_LAST_LINE);
+
+        // Event handlers
+        btnLogin.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                handleLogin();
+            }
+        });
+
+        btnExit.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                dispose();
+                System.exit(0);
+            }
+        });
+
+        // Window close
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent we) {
+                dispose();
+                System.exit(0);
+            }
+        });
+
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    private void handleLogin() {
+        String username = tfUsername.getText().trim();
+        String password = tfPassword.getText().trim();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            lblMessage.setText("Please enter username and password.");
+            return;
+        }
+
+        // Validate against DB
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE username=? AND password=?")) {
+
+            ps.setString(1, username);
+            ps.setString(2, password);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    // Success - open dashboard
+                    new AdminDashboard();
+                    dispose();
+                } else {
+                    lblMessage.setText("Invalid Credentials");
+                }
+            }
+        } catch (SQLException ex) {
+            lblMessage.setText("DB Error: " + ex.getMessage());
+            ex.printStackTrace();
+        }
+    }
+}
